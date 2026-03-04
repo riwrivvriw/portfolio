@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pongpipat Angart — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a;
+      --white: #f0ede8;
+      --dim: #333;
+      --mid: #666;
+      --line: rgba(255,255,255,0.08);
+      --mono: 'DM Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black); color: var(--white);
+      font-family: var(--mono); font-size: 14px; line-height: 1.6;
+      overflow-x: hidden; cursor: none;
+    }
+    body::before {
+      content:''; position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:9000; opacity:0.5;
+    }
+
+    /* Cursor */
+    .cursor {
+      position:fixed; width:8px; height:8px; background:var(--white);
+      border-radius:50%; pointer-events:none; z-index:9999;
+      transform:translate(-50%,-50%); mix-blend-mode:difference;
+    }
+    .cursor-ring {
+      position:fixed; width:32px; height:32px;
+      border:1px solid rgba(255,255,255,0.4); border-radius:50%;
+      pointer-events:none; z-index:9998;
+      transform:translate(-50%,-50%); transition:all 0.12s ease; mix-blend-mode:difference;
+    }
+    .cursor.hov { width:14px; height:14px; }
+    .cursor-ring.hov { width:48px; height:48px; border-color:rgba(255,255,255,0.8); }
+
+    /* Nav */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:28px 48px; border-bottom:1px solid var(--line);
+      background:rgba(10,10,10,0.85); backdrop-filter:blur(12px);
+    }
+    .nav-logo {
+      font-family:var(--display); font-size:13px; font-weight:700;
+      letter-spacing:0.15em; text-transform:uppercase;
+      color:var(--white); text-decoration:none;
+    }
+    .nav-links { display:flex; gap:36px; list-style:none; }
+    .nav-links a {
+      font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+      color:var(--mid); text-decoration:none; transition:color 0.2s;
+    }
+    .nav-links a:hover { color:var(--white); }
+
+    /* Hero */
+    .hero {
+      min-height:100vh; display:flex; align-items:flex-end;
+      padding:0 48px 80px; position:relative; overflow:hidden;
+    }
+    .hero-bg {
+      position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      font-family:var(--display); font-size:clamp(90px,16vw,220px); font-weight:800;
+      color:transparent; -webkit-text-stroke:1px rgba(255,255,255,0.04);
+      white-space:nowrap; pointer-events:none; letter-spacing:-0.04em; user-select:none;
+    }
+    .hero-content { position:relative; z-index:2; }
+    .hero-tag {
+      font-size:11px; letter-spacing:0.25em; text-transform:uppercase;
+      color:var(--mid); margin-bottom:24px; display:flex; align-items:center; gap:12px;
+    }
+    .hero-tag::before { content:''; display:block; width:32px; height:1px; background:var(--mid); }
+    .hero-title {
+      font-family:var(--display); font-size:clamp(44px,6.5vw,90px); font-weight:700;
+      line-height:0.95; letter-spacing:-0.03em; margin-bottom:10px;
+    }
+    .hero-title-th {
+      font-family:var(--display); font-size:clamp(15px,2vw,22px);
+      font-weight:400; color:var(--mid); letter-spacing:0.06em; margin-bottom:28px;
+    }
+    .hero-meta { display:flex; gap:28px; flex-wrap:wrap; margin-bottom:28px; }
+    .hero-meta-item { font-size:12px; color:var(--mid); display:flex; align-items:center; gap:8px; }
+    .hero-meta-item a { color:var(--mid); text-decoration:none; transition:color 0.2s; }
+    .hero-meta-item a:hover { color:var(--white); }
+    .hero-desc { font-size:13px; color:var(--mid); max-width:460px; line-height:1.85; }
+    .hero-scroll {
+      position:absolute; right:48px; bottom:80px;
+      display:flex; flex-direction:column; align-items:center; gap:12px;
+      font-size:10px; letter-spacing:0.25em; text-transform:uppercase; color:var(--dim);
+    }
+    .hero-scroll::after {
+      content:''; display:block; width:1px; height:60px;
+      background:linear-gradient(to bottom, var(--dim), transparent);
+      animation:sLine 2s ease-in-out infinite;
+    }
+    @keyframes sLine { 0%,100%{opacity:.4;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(.6)} }
+
+    /* Sections */
+    section { padding:120px 48px; }
+    .section-header {
+      display:flex; align-items:baseline; gap:20px;
+      margin-bottom:72px; border-bottom:1px solid var(--line); padding-bottom:24px;
+    }
+    .section-num { font-size:11px; color:var(--dim); letter-spacing:0.2em; }
+    .section-title {
+      font-family:var(--display); font-size:clamp(28px,4vw,48px);
+      font-weight:700; letter-spacing:-0.02em;
+    }
+
+    /* Projects grid */
+    .projects-grid {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(340px,1fr));
+      gap:1px; background:var(--line); border:1px solid var(--line);
+    }
+    .project-card {
+      background:var(--black); padding:40px;
+      display:flex; flex-direction:column; gap:16px;
+      position:relative; overflow:hidden;
+      transition:background 0.25s; cursor:none;
+    }
+    .project-card::before {
+      content:''; position:absolute; inset:0;
+      background:rgba(255,255,255,0.025); opacity:0; transition:opacity 0.25s;
+    }
+    .project-card:hover::before { opacity:1; }
+    .project-card:hover .card-cta { opacity:1; transform:translateY(0); }
+    .project-top { display:flex; justify-content:space-between; align-items:flex-start; }
+    .project-index { font-size:11px; color:var(--dim); letter-spacing:0.15em; }
+    .project-status {
+      font-size:10px; letter-spacing:0.15em; text-transform:uppercase;
+      color:#5baa88; border:1px solid #5baa88; padding:2px 9px;
+    }
+    .project-title {
+      font-family:var(--display); font-size:21px; font-weight:600;
+      letter-spacing:-0.02em; line-height:1.2;
+    }
+    .project-desc { font-size:12px; color:var(--mid); line-height:1.8; flex:1; }
+    .project-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .tag {
+      font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+      color:var(--dim); border:1px solid var(--dim); padding:3px 9px;
+    }
+    .card-cta {
+      font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+      color:var(--white); display:flex; align-items:center; gap:8px;
+      margin-top:4px; opacity:0; transform:translateY(6px);
+      transition:opacity 0.25s, transform 0.25s;
+    }
+    .card-cta::after { content:'→'; transition:transform 0.2s; }
+    .project-card:hover .card-cta::after { transform:translateX(4px); }
+
+    /* Skills */
+    .skills-grid {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr));
+      gap:1px; background:var(--line); border:1px solid var(--line);
+    }
+    .skill-block { background:var(--black); padding:32px; }
+    .skill-cat { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--dim); margin-bottom:16px; }
+    .skill-items { display:flex; flex-wrap:wrap; gap:8px; }
+    .skill-pill { font-size:11px; color:var(--mid); border:1px solid #1e1e1e; padding:4px 12px; letter-spacing:0.05em; }
+
+    /* Footer */
+    footer {
+      border-top:1px solid var(--line); padding:40px 48px;
+      display:flex; justify-content:space-between; align-items:center;
+      color:var(--dim); font-size:11px; letter-spacing:0.15em;
+    }
+    footer a { color:var(--dim); text-decoration:none; transition:color 0.2s; }
+    footer a:hover { color:var(--white); }
+
+    /* ─── MODAL ─── */
+    .modal-backdrop {
+      position:fixed; inset:0; z-index:500;
+      background:rgba(5,5,5,0.92); backdrop-filter:blur(8px);
+      display:flex; align-items:center; justify-content:center;
+      padding:24px;
+      opacity:0; pointer-events:none;
+      transition:opacity 0.35s ease;
+    }
+    .modal-backdrop.open { opacity:1; pointer-events:all; }
+
+    .modal {
+      background:#0f0f0f; border:1px solid rgba(255,255,255,0.1);
+      width:100%; max-width:700px; max-height:90vh;
+      overflow-y:auto; position:relative;
+      transform:translateY(28px) scale(0.98);
+      transition:transform 0.35s ease;
+    }
+    .modal-backdrop.open .modal { transform:translateY(0) scale(1); }
+
+    /* scrollbar */
+    .modal::-webkit-scrollbar { width:4px; }
+    .modal::-webkit-scrollbar-track { background:transparent; }
+    .modal::-webkit-scrollbar-thumb { background:var(--dim); }
+
+    .modal-header {
+      padding:40px 48px 0;
+      display:flex; justify-content:space-between; align-items:flex-start;
+      position:sticky; top:0;
+      background:#0f0f0f; z-index:10;
+      padding-bottom:24px;
+      border-bottom:1px solid var(--line);
+    }
+    .modal-close {
+      background:transparent; border:1px solid var(--dim);
+      color:var(--mid); font-family:var(--mono); font-size:18px;
+      width:36px; height:36px; cursor:none;
+      display:flex; align-items:center; justify-content:center;
+      transition:all 0.2s; flex-shrink:0;
+    }
+    .modal-close:hover { color:var(--white); border-color:var(--white); }
+
+    .modal-header-left { display:flex; flex-direction:column; gap:8px; }
+    .modal-index { font-size:11px; color:var(--dim); letter-spacing:0.2em; }
+    .modal-title {
+      font-family:var(--display); font-size:clamp(26px,4vw,40px);
+      font-weight:700; letter-spacing:-0.02em; line-height:1.1;
+    }
+    .modal-status {
+      font-size:10px; letter-spacing:0.15em; text-transform:uppercase;
+      color:#5baa88; border:1px solid #5baa88; padding:2px 9px;
+      width:fit-content;
+    }
+
+    .modal-body { padding:40px 48px 48px; display:flex; flex-direction:column; gap:36px; }
+
+    .modal-section-label {
+      font-size:10px; letter-spacing:0.25em; text-transform:uppercase;
+      color:var(--dim); margin-bottom:14px;
+    }
+    .modal-overview { font-size:13px; color:#888; line-height:1.9; }
+
+    .modal-highlights { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .modal-highlights li {
+      font-size:13px; color:#777; line-height:1.7;
+      padding-left:20px; position:relative;
+    }
+    .modal-highlights li::before {
+      content:'//'; position:absolute; left:0;
+      color:var(--dim); font-size:10px; top:3px;
+    }
+
+    .modal-tags { display:flex; flex-wrap:wrap; gap:8px; }
+    .modal-tag {
+      font-size:11px; letter-spacing:0.12em; text-transform:uppercase;
+      color:var(--mid); border:1px solid #2a2a2a; padding:5px 14px;
+    }
+
+    .modal-links { display:flex; gap:12px; flex-wrap:wrap; }
+    .modal-link {
+      font-size:11px; letter-spacing:0.2em; text-transform:uppercase;
+      padding:12px 24px; text-decoration:none;
+      transition:all 0.2s; cursor:none;
+    }
+    .modal-link.primary { background:var(--white); color:var(--black); }
+    .modal-link.primary:hover { background:#d8d4ce; }
+    .modal-link.ghost { border:1px solid var(--dim); color:var(--mid); }
+    .modal-link.ghost:hover { border-color:var(--white); color:var(--white); }
+
+    /* Divider */
+    .modal-divider { height:1px; background:var(--line); }
+
+    /* Fade-up */
+    .fade-up { opacity:0; transform:translateY(28px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .fade-up.vis { opacity:1; transform:translateY(0); }
+
+    @media(max-width:768px){
+      nav{padding:20px 24px;}
+      .hero{padding:0 24px 60px;}
+      section{padding:80px 24px;}
+      .projects-grid,.skills-grid{grid-template-columns:1fr;}
+      footer{padding:32px 24px;flex-direction:column;gap:12px;text-align:center;}
+      .hero-scroll{display:none;}
+      .modal-header,.modal-body{padding-left:24px;padding-right:24px;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+  <a href="#" class="nav-logo">Pongpipat</a>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="https://github.com/riwrivvriw" target="_blank">GitHub ↗</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-bg">ENGINEER</div>
+  <div class="hero-content fade-up">
+    <p class="hero-tag">Computer Engineering · KU Sriracha · GPA 3.56</p>
+    <h1 class="hero-title">Pongpipat<br/>Angart</h1>
+    <p class="hero-title-th">พงศ์พิพัฒน์ องอาจ</p>
+    <div class="hero-meta">
+      <span class="hero-meta-item">✉ <a href="mailto:pongpipatongart.m1@gmail.com">pongpipatongart.m1@gmail.com</a></span>
+      <span class="hero-meta-item">⌥ <a href="https://github.com/riwrivvriw" target="_blank">github.com/riwrivvriw</a></span>
+      <span class="hero-meta-item">◎ Sriracha, Chonburi</span>
+    </div>
+    <p class="hero-desc">3rd-year student specializing in Full-Stack, IoT and Network Infrastructure. Building distributed AI systems, embedded hardware, and scalable cloud backends.</p>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- Projects -->
+<section id="projects">
+  <div class="section-header fade-up">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Projects</h2>
+  </div>
+  <div class="projects-grid" id="projectsGrid"></div>
+</section>
+
+<!-- Skills -->
+<section id="skills">
+  <div class="section-header fade-up">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Skills</h2>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-block fade-up">
+      <p class="skill-cat">Programming</p>
+      <div class="skill-items">
+        <span class="skill-pill">Java</span><span class="skill-pill">C++</span>
+        <span class="skill-pill">Python</span><span class="skill-pill">JavaScript</span>
+        <span class="skill-pill">TypeScript</span><span class="skill-pill">SQL</span>
+      </div>
+    </div>
+    <div class="skill-block fade-up">
+      <p class="skill-cat">Cloud & DevOps</p>
+      <div class="skill-items">
+        <span class="skill-pill">Docker</span><span class="skill-pill">Kubernetes</span>
+        <span class="skill-pill">AWS EC2</span><span class="skill-pill">Azure</span>
+        <span class="skill-pill">Redis</span><span class="skill-pill">Git</span>
+      </div>
+    </div>
+    <div class="skill-block fade-up">
+      <p class="skill-cat">Networking & IoT</p>
+      <div class="skill-items">
+        <span class="skill-pill">MQTT</span><span class="skill-pill">EMQX</span>
+        <span class="skill-pill">ESP32</span><span class="skill-pill">VLAN</span>
+        <span class="skill-pill">GNS3</span><span class="skill-pill">Socket</span>
+      </div>
+    </div>
+    <div class="skill-block fade-up">
+      <p class="skill-cat">Engineering</p>
+      <div class="skill-items">
+        <span class="skill-pill">Agile/Scrum</span><span class="skill-pill">RESTful API</span>
+        <span class="skill-pill">Microservices</span><span class="skill-pill">DB Schema</span>
+        <span class="skill-pill">DSA</span><span class="skill-pill">USACO Bronze</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Pongpipat Angart · พงศ์พิพัฒน์ องอาจ</span>
+  <a href="https://github.com/riwrivvriw" target="_blank">github.com/riwrivvriw ↗</a>
+</footer>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <span class="modal-index" id="mIndex"></span>
+        <h2 class="modal-title" id="mTitle"></h2>
+        <span class="modal-status" id="mStatus" style="display:none"></span>
+      </div>
+      <button class="modal-close" id="modalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <p class="modal-section-label">Overview</p>
+        <p class="modal-overview" id="mOverview"></p>
+      </div>
+      <div class="modal-divider"></div>
+      <div>
+        <p class="modal-section-label">What I built</p>
+        <ul class="modal-highlights" id="mHighlights"></ul>
+      </div>
+      <div class="modal-divider"></div>
+      <div>
+        <p class="modal-section-label">Tech Stack</p>
+        <div class="modal-tags" id="mTags"></div>
+      </div>
+      <div id="mLinksWrap">
+        <div class="modal-divider" style="margin-bottom:36px"></div>
+        <div class="modal-links" id="mLinks"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROJECTS = [
+  {
+    id: 1,
+    index: '01',
+    status: 'Ongoing',
+    title: 'GrowthSheet',
+    shortDesc: 'AI-Powered Educational Marketplace — cross-platform mobile app with Thai-language AI assistant and voice-to-summary features.',
+    overview: 'GrowthSheet is a cross-platform mobile marketplace for educational content, designed specifically for Thai students. The app integrates a Thai-optimized LLM to provide intelligent assistance and converts voice recordings into concise study summaries — making note-taking effortless. Built within a Dockerized microservices architecture with a team of 4 following full SDLC.',
+    highlights: [
+      'Architected cross-platform mobile app using React Native and Java Spring Boot within Dockerized microservices',
+      'Integrated Typhoon LLM (Thai-optimized) for intelligent AI assistance tailored to Thai academic content',
+      'Engineered Voice-to-Summary feature using STT to convert audio recordings into structured study notes',
+      'Implemented high-performance data layer: PostgreSQL 16 for primary storage, Redis 7 for caching & session management',
+      'Integrated SlipOK APIs for secure payment flow · Orchestrated services with Docker Compose',
+    ],
+    tags: ['React Native', 'Java Spring Boot', 'PostgreSQL', 'Redis', 'Docker', 'Typhoon LLM', 'SlipOK'],
+    github: '',
+    demo: '',
+  },
+  {
+    id: 2,
+    index: '02',
+    status: null,
+    title: 'Distributed Face Recognition System',
+    shortDesc: 'Multi-node AI identification system with Ubuntu central inference and Raspberry Pi edge gateway.',
+    overview: 'A distributed computer vision system designed for real-time facial identification across multiple hardware nodes. Ubuntu serves as the central inference server while a Raspberry Pi acts as an edge gateway, with GoPro cameras providing live video streams. The system was optimized for low-latency communication and reliable data sync between nodes.',
+    highlights: [
+      'Engineered multi-node AI identification system using Ubuntu for central model inference and Raspberry Pi as Edge Gateway',
+      'Integrated GoPro cameras for real-time video streaming and facial identification using pre-trained CV models',
+      'Optimized data synchronization and network communication between hardware nodes for low-latency processing',
+    ],
+    tags: ['Python', 'Raspberry Pi', 'Computer Vision', 'Edge Computing', 'Ubuntu'],
+    github: '',
+    demo: '',
+  },
+  {
+    id: 3,
+    index: '03',
+    status: null,
+    title: 'ParkAnywhere',
+    shortDesc: 'Full-stack IoT parking management system integrating ESP32 hardware for barrier control and real-time monitoring.',
+    overview: 'A comprehensive IoT parking management system that bridges physical hardware with a web application. ESP32 microcontrollers handle barrier control and vehicle detection on-site, while MQTT and EMQX enable real-time status broadcasting to a MongoDB database. The backend provides secure booking and user management via JWT-authenticated REST APIs.',
+    highlights: [
+      'Developed IoT system integrating ESP32 hardware to control barriers and vehicle detection sensors',
+      'Implemented real-time data monitoring using MQTT + EMQX as message broker — updates parking status in MongoDB instantly',
+      'Built secure backend API with Node.js (Express) and JWT Authentication for user access and booking management',
+      'Designed responsive frontend with React (TypeScript) and Vite for real-time slot availability UI',
+    ],
+    tags: ['React TS', 'Node.js', 'Express', 'MongoDB', 'ESP32', 'MQTT', 'EMQX', 'Vite'],
+    github: '',
+    demo: '',
+  },
+  {
+    id: 4,
+    index: '04',
+    status: null,
+    title: 'ItemInsight',
+    shortDesc: 'Community post and insight platform for information sharing with full user management and content filtering.',
+    overview: 'A responsive social platform built for community-driven content sharing and discovery. Users can post insights, manage profiles, and bookmark content. The project focused on clean UX for filtering large volumes of posts and a robust user management system including secure password handling and avatar uploads.',
+    highlights: [
+      'Designed and built a responsive social platform for information sharing using React and TypeScript',
+      'Developed user management features: profile editing, password encryption, and avatar uploads via backend',
+      'Optimized data filtering and bookmarking functions to enhance user engagement and content discovery',
+      'Built RESTful API with Node.js, Express, and MongoDB for all CRUD operations',
+    ],
+    tags: ['React', 'TypeScript', 'Node.js', 'Express', 'MongoDB'],
+    github: '',
+    demo: '',
+  },
+];
+
+// Render cards
+const grid = document.getElementById('projectsGrid');
+grid.innerHTML = PROJECTS.map(p => `
+  <div class="project-card fade-up" onclick="openModal(${p.id})">
+    <div class="project-top">
+      <span class="project-index">${p.index}</span>
+      ${p.status ? `<span class="project-status">${p.status}</span>` : ''}
+    </div>
+    <h3 class="project-title">${p.title}</h3>
+    <p class="project-desc">${p.shortDesc}</p>
+    <div class="project-tags">${p.tags.slice(0,4).map(t=>`<span class="tag">${t}</span>`).join('')}${p.tags.length>4?`<span class="tag">+${p.tags.length-4}</span>`:''}</div>
+    <div class="card-cta">View Details</div>
+  </div>
+`).join('');
+
+// Modal logic
+function openModal(id) {
+  const p = PROJECTS.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById('mIndex').textContent = p.index;
+  document.getElementById('mTitle').textContent = p.title;
+  const statusEl = document.getElementById('mStatus');
+  if (p.status) { statusEl.textContent = p.status; statusEl.style.display = 'block'; }
+  else { statusEl.style.display = 'none'; }
+  document.getElementById('mOverview').textContent = p.overview;
+  document.getElementById('mHighlights').innerHTML = p.highlights.map(h=>`<li>${h}</li>`).join('');
+  document.getElementById('mTags').innerHTML = p.tags.map(t=>`<span class="modal-tag">${t}</span>`).join('');
+
+  const linksWrap = document.getElementById('mLinksWrap');
+  const linksEl = document.getElementById('mLinks');
+  if (p.github || p.demo) {
+    linksWrap.style.display = 'block';
+    linksEl.innerHTML =
+      (p.demo ? `<a href="${p.demo}" target="_blank" class="modal-link primary">Live Demo ↗</a>` : '') +
+      (p.github ? `<a href="${p.github}" target="_blank" class="modal-link ghost">GitHub ↗</a>` : '');
+  } else {
+    linksWrap.style.display = 'none';
+  }
+
+  document.getElementById('modal').scrollTop = 0;
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Cursor
+const cur = document.getElementById('cur');
+const ring = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function tick(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(tick);
+})();
+
+function addHover(els) {
+  els.forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.classList.add('hov');ring.classList.add('hov');});
+    el.addEventListener('mouseleave',()=>{cur.classList.remove('hov');ring.classList.remove('hov');});
+  });
+}
+addHover(document.querySelectorAll('a, .modal-close'));
+// re-attach after dynamic render
+setTimeout(()=>addHover(document.querySelectorAll('.project-card, .modal-link')), 100);
+
+// Intersection Observer
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('vis'); });
+},{threshold:0.08});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
